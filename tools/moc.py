@@ -77,6 +77,12 @@ def parse_um(t):
             continue
         v = [num(x) for x in toks[:11]]
         rows[int(m[1])] = dict(oms6=v[0], oms12=v[1], own6=v[2], team6=v[3], tot6=v[4], c30_6=v[5], own12=v[6], team12=v[7], tot12=v[8], c30_12=v[9], per=v[10])
+        r = rows[int(m[1])]
+        # a number wrapped onto the next line loses its last digit(s); repair it from own + team = total
+        for o, t, s_ in (('own6', 'team6', 'tot6'), ('own12', 'team12', 'tot12')):
+            if all(isinstance(r[k], (int, float)) for k in (o, t, s_)) and r[o] + r[t] != r[s_]:
+                if r[s_] - r[o] >= r[t] * 10 and str(r[s_] - r[o]).startswith(str(int(r[t]))): r[t] = r[s_] - r[o]
+                elif r[o] + r[t] >= r[s_] * 10 and str(r[o] + r[t]).startswith(str(int(r[s_]))): r[s_] = r[o] + r[t]
     return rows
 
 
